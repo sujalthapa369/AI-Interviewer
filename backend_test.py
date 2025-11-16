@@ -107,23 +107,36 @@ class InterviewAppAPITester:
             self.log_test("User Login", False, "No username provided from registration")
             return False
             
-        # Prepare form data for OAuth2 login
+        # Use requests directly for form data
+        url = f"{self.api_url}/token"
         form_data = {
             'username': username,
             'password': 'TestPass123!'
         }
         
-        success, response = self.run_test(
-            "User Login",
-            "POST",
-            "token",
-            200,
-            data=form_data
-        )
+        print(f"\n🔍 Testing User Login...")
+        print(f"   URL: {url}")
         
-        if success and 'access_token' in response:
-            self.token = response['access_token']
-            return True
+        try:
+            response = requests.post(url, data=form_data, timeout=30)
+            success = response.status_code == 200
+            
+            if success:
+                response_data = response.json()
+                self.log_test("User Login", True, f"Status: {response.status_code}")
+                if 'access_token' in response_data:
+                    self.token = response_data['access_token']
+                    return True
+            else:
+                try:
+                    error_detail = response.json().get('detail', 'Unknown error')
+                except:
+                    error_detail = response.text[:100]
+                self.log_test("User Login", False, f"Expected 200, got {response.status_code}: {error_detail}")
+                
+        except Exception as e:
+            self.log_test("User Login", False, f"Exception: {str(e)}")
+            
         return False
 
     def test_get_current_user(self):
