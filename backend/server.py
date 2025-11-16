@@ -154,6 +154,12 @@ async def get_current_active_user(current_user: User = Depends(get_current_user)
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
 
+
+# Health check endpoint
+@api_router.get("/")
+async def root():
+    return {"message": "InterviewAI API", "status": "running"}
+
 # Auth endpoints
 @api_router.post("/token", response_model=Token)
 async def login(form_data: OAuth2PasswordRequestForm = Depends()):
