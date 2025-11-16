@@ -54,7 +54,6 @@ export const Interview = () => {
       toast.success('Interview session started!');
     } catch (error) {
       toast.error('Failed to start session');
-    } finally {
       setLoading(false);
     }
   };
